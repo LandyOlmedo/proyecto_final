@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}{% endblock %} · Predicción de salud</title>
+<link rel="stylesheet" href="/static/css/estilo.css">
+</head>
+<body>
+<header>
+  <strong>Análisis y predicción de salud</strong>
+  <nav>
+    <a href="/">Inicio</a><a href="/cargar">1. Cargar</a><a href="/explorar">2. Explorar</a>
+    <a href="/preprocesar">3. Preprocesar</a><a href="/entrenar">4. Entrenar</a><a href="/predecir">5. Predecir</a>
+  </nav>
+</header>
+<main>
+  {% if error %}<p class="msg error">{{ error }}</p>{% endif %}
+  {% if mensaje %}<p class="msg ok">{{ mensaje }}</p>{% endif %}
+  {% block contenido %}{% endblock %}
+</main>
+<footer>Proyecto académico. Los resultados <strong>no son un diagnóstico médico</strong> y no sustituyen la consulta con un profesional de la salud.</footer>
+</body>
+</html>

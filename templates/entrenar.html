@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Entrenar{% endblock %}
+{% block contenido %}
+<h1>Entrenamiento y evaluación</h1>
+{% if not est.preproceso %}<p>Primero <a href="/preprocesar">ejecuta el preprocesamiento</a>.</p>{% else %}
+<form method="post"><button>Entrenar y comparar modelos</button></form>
+{% set r = est.resultados %}
+{% if r %}
+<p class="msg ok">Modelo seleccionado: <strong>{{ r.mejor }}</strong> (mejor {{ r.criterio }} en validación cruzada de 5 particiones). Quedó guardado.</p>
+{% if not r.supera_referencia %}<p class="msg aviso">El modelo casi no supera a la referencia: las variables elegidas aportan poca capacidad predictiva.</p>{% endif %}
+<h2>Comparación (métricas sobre el conjunto de prueba)</h2>
+<div class="tabla"><table>
+<tr><th>Modelo</th><th>{{ r.criterio }} CV</th>{% for k in r.metricas %}<th>{{ k }}</th>{% endfor %}</tr>
+{% for c in r.comparacion %}<tr {% if c.modelo == r.mejor %}class="mejor"{% endif %}><td>{{ c.modelo }}</td><td>{{ c.cv }} ± {{ c.cv_desv }}</td>{% for k in r.metricas %}<td>{{ c.metricas[k] }}</td>{% endfor %}</tr>{% endfor %}
+</table></div>
+{% if r.matriz %}
+<h2>Matriz de confusión</h2>
+<div class="tabla"><table><tr><th>Real \ Predicho</th>{% for c in r.clases %}<th>{{ c }}</th>{% endfor %}</tr>
+{% for fila in r.matriz %}<tr><th>{{ r.clases[loop.index0] }}</th>{% for v in fila %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</table></div>
+{% else %}<img src="{{ r.grafica_evaluacion }}" alt="Valores reales contra predichos">{% endif %}
+<h2>Variables importantes</h2>
+<img src="{{ r.grafica_importancia }}" alt="Importancia de variables">
+{% if r.coeficientes %}
+<h3>Coeficientes del modelo</h3>
+<div class="tabla"><table><tr><th>Variable</th><th>Coeficiente</th></tr>{% for c in r.coeficientes %}<tr><td>{{ c.variable }}</td><td>{{ c.valor }}</td></tr>{% endfor %}</table></div>
+{% endif %}
+<p>La importancia indica asociación dentro de estos datos, no causalidad.</p>
+<p><a class="boton" href="/predecir">Continuar: predecir</a></p>
+{% endif %}{% endif %}
+{% endblock %}

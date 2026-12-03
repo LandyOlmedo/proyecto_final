@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titulo %}Explorar{% endblock %}
+{% block contenido %}
+<h1>Exploración de datos</h1>
+{% if info %}
+<p>{{ info.resumen.filas }} registros · {{ info.resumen.num_columnas }} columnas · {{ info.resumen.duplicados }} duplicados</p>
+{% for a in info.avisos %}<p class="msg aviso">{{ a }}</p>{% endfor %}
+<h2>Columnas</h2>
+<div class="tabla"><table>
+<tr><th>Nombre</th><th>Tipo</th><th>Faltantes</th><th>%</th><th>Valores distintos</th><th>Atípicos</th></tr>
+{% for c in info.resumen.columnas %}<tr><td>{{ c.nombre }}</td><td>{{ c.tipo }}</td><td>{{ c.faltantes }}</td><td>{{ c.porcentaje }}</td><td>{{ c.unicos }}</td><td>{{ info.atipicos.get(c.nombre, "–") }}</td></tr>{% endfor %}
+</table></div>
+{% if info.descripcion %}
+<h2>Estadísticas descriptivas</h2>
+<div class="tabla"><table>
+<tr><th>Variable</th><th>n</th><th>Media</th><th>Desv.</th><th>Mín.</th><th>25%</th><th>50%</th><th>75%</th><th>Máx.</th></tr>
+{% for f in info.descripcion %}<tr>{% for v in f %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}
+</table></div>
+{% endif %}
+<h2>Selección de variables</h2>
+{% if info.excluidas %}<p>Excluidas automáticamente: {% for c, m in info.excluidas.items() %}<code>{{ c }}</code> ({{ m }}){% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+<form method="post" class="panel">
+  <label>Variable objetivo
+    <select name="objetivo" required>
+      <option value="">Elige una</option>
+      {% for c, t in info.objetivos %}<option value="{{ c }}" {% if est.objetivo == c %}selected{% endif %}>{{ c }} ({{ t|join(" o ") }})</option>{% endfor %}
+    </select>
+  </label>
+  <label>Tipo de problema
+    <select name="tarea">
+      <option value="regresion">Regresión (predecir un número)</option>
+      <option value="clasificacion" {% if est.tarea == "clasificacion" %}selected{% endif %}>Clasificación (predecir una categoría)</option>
+    </select>
+  </label>
+  <fieldset><legend>Variables predictoras</legend>
+    {% for c in info.utiles %}<label class="casilla"><input type="checkbox" name="variables" value="{{ c }}" {% if not est.variables or c in est.variables %}checked{% endif %}> {{ c }}</label>{% endfor %}
+  </fieldset>
+  <p>El objetivo se quita de las predictoras. Desmarca también cualquier columna calculada a partir del objetivo, porque inflaría las métricas.</p>
+  <label class="casilla"><input type="checkbox" name="confirmar" value="1"> Confirmo las variables aunque se detecte posible fuga de datos</label>
+  <button>Guardar selección</button>
+</form>
+{% if est.objetivo %}<p><a class="boton" href="/preprocesar">Continuar: preprocesar</a></p>{% endif %}
+<h2>Distribuciones</h2>
+<div class="rejilla">{% for g in info.distribuciones %}<img src="{{ g.imagen }}" alt="Distribución de {{ g.nombre }}">{% endfor %}</div>
+{% if info.correlaciones %}<h2>Correlaciones</h2><img src="{{ info.correlaciones }}" alt="Matriz de correlaciones">{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Cargar CSV{% endblock %}
+{% block contenido %}
+<h1>Cargar archivo CSV</h1>
+<form method="post" enctype="multipart/form-data">
+  <input type="file" name="archivo" accept=".csv">
+  <button>Cargar</button>
+</form>
+<form method="post" enctype="multipart/form-data">
+  <button name="ejemplo" value="1" class="secundario">Usar datos de ejemplo (sintéticos)</button>
+</form>
+<p>No subas nombres, correos ni otros datos que identifiquen personas. Cargar un archivo reemplaza el trabajo anterior.</p>
+{% if previa %}
+<h2>{{ est.archivo }}: {{ previa.filas_total }} registros, {{ previa.columnas|length }} columnas</h2>
+<div class="tabla"><table>
+  <tr>{% for c in previa.columnas %}<th>{{ c }}</th>{% endfor %}</tr>
+  {% for f in previa.filas %}<tr>{% for v in f %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}
+</table></div>
+<p><a class="boton" href="/explorar">Continuar: explorar</a></p>
+{% endif %}
+{% endblock %}
