@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Predecir{% endblock %}
+{% block contenido %}
+<h1>Predicción</h1>
+{% if salida %}
+<section class="resultado">
+  <p>{{ salida.objetivo }} estimado con {{ salida.modelo }}</p>
+  <p class="valor">{{ salida.valor }}</p>
+  {% if salida.probabilidades %}<ul>{% for c, p in salida.probabilidades %}<li>{{ c }}: {{ p }} %</li>{% endfor %}</ul>
+  {% else %}<p>Error absoluto medio en prueba: ± {{ salida.error_tipico }}</p>{% endif %}
+  {% for a in salida.avisos %}<p class="msg aviso">{{ a }}</p>{% endfor %}
+  <p><strong>Esto no es un diagnóstico médico.</strong></p>
+</section>
+{% endif %}
+{% if campos %}
+<form method="post" class="panel">
+{% for c in campos %}
+  <label>{{ c.nombre }}
+  {% if c.tipo == "numero" %}
+    <input type="number" step="any" required name="c_{{ c.nombre }}" value="{{ valores.get(c.nombre, c.mediana) }}">
+    <small>Rango de entrenamiento: {{ c.min }} a {{ c.max }}</small>
+  {% else %}
+    <select name="c_{{ c.nombre }}">{% for o in c.opciones %}<option {% if valores.get(c.nombre, c.moda) == o %}selected{% endif %}>{{ o }}</option>{% endfor %}</select>
+  {% endif %}
+  </label>
+{% endfor %}
+  <button>Predecir</button>
+</form>
+{% else %}<p><a href="/entrenar">Entrena un modelo</a> antes de predecir.</p>{% endif %}
+{% endblock %}

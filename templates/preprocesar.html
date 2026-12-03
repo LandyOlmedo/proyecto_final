@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}Preprocesar{% endblock %}
+{% block contenido %}
+<h1>Preprocesamiento</h1>
+{% if not est.objetivo %}<p>Primero <a href="/explorar">selecciona las variables</a>.</p>{% else %}
+<p>Objetivo: <code>{{ est.objetivo }}</code> · {{ est.tarea }} · Predictoras: {{ est.variables|join(", ") }}</p>
+<form method="post" class="panel">
+  <label>Faltantes numéricos
+    <select name="imputacion"><option value="median">Mediana</option><option value="mean">Media</option></select>
+  </label>
+  <label class="casilla"><input type="checkbox" name="escalar" value="1" checked> Estandarizar variables numéricas</label>
+  <label class="casilla"><input type="checkbox" name="recortar" value="1"> Recortar valores atípicos (1.5 × rango intercuartil)</label>
+  <p>Faltantes categóricos: valor más frecuente. Categorías: codificación one-hot. Se eliminan duplicados y filas sin objetivo. División 80/20 con semilla 42; los ajustes se calculan solo con entrenamiento.</p>
+  <button>Aplicar</button>
+</form>
+{% set p = est.preproceso %}
+{% if p %}
+<h2>Antes y después</h2>
+<div class="tabla"><table>
+<tr><th></th><th>Antes</th><th>Después</th></tr>
+<tr><td>Registros</td><td>{{ p.filas_originales }}</td><td>{{ p.entrenamiento + p.prueba }} ({{ p.entrenamiento }} entrenamiento, {{ p.prueba }} prueba)</td></tr>
+<tr><td>Valores faltantes en predictoras</td><td>{{ p.faltantes_antes }}</td><td>{{ p.faltantes_despues }}</td></tr>
+<tr><td>Columnas predictoras</td><td>{{ p.columnas_antes }}</td><td>{{ p.columnas_despues }}</td></tr>
+</table></div>
+<p>Duplicados eliminados: {{ p.duplicados }}. Filas sin objetivo: {{ p.sin_objetivo }}.</p>
+{% for titulo, filas in [("Estadísticas originales (entrenamiento)", p.antes), ("Estadísticas transformadas (entrenamiento)", p.despues)] %}
+<h3>{{ titulo }}</h3>
+<div class="tabla"><table><tr><th>Variable</th><th>Media</th><th>Desv.</th><th>Mín.</th><th>Máx.</th></tr>
+{% for f in filas %}<tr><td>{{ f.nombre }}</td><td>{{ f.media }}</td><td>{{ f.desv }}</td><td>{{ f.min }}</td><td>{{ f.max }}</td></tr>{% endfor %}</table></div>
+{% endfor %}
+<p><a href="/descargar">Descargar datos procesados (CSV)</a></p>
+<p><a class="boton" href="/entrenar">Continuar: entrenar</a></p>
+{% endif %}{% endif %}
+{% endblock %}

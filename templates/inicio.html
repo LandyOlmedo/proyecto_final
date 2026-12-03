@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<h1>Análisis y predicción con aprendizaje automático</h1>
+<p>Carga un archivo CSV de salud y estilo de vida, analízalo, entrena modelos y obtén predicciones.</p>
+<ol>
+  <li><a href="/cargar">Cargar el CSV</a></li>
+  <li><a href="/explorar">Explorar los datos y elegir variables</a></li>
+  <li><a href="/preprocesar">Preprocesar</a></li>
+  <li><a href="/entrenar">Entrenar y comparar modelos</a></li>
+  <li><a href="/predecir">Realizar predicciones</a></li>
+</ol>
+{% if est.archivo %}<p class="msg ok">Archivo actual: {{ est.archivo }}</p>{% endif %}
+{% endblock %}
